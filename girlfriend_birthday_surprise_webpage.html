@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday ❤️</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#ff6b81}
+    *{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,'Noto Sans',sans-serif}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#0f172a 0%, #071025 100%);color:#e6eef8}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:980px;max-width:100%;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:18px;padding:30px;box-shadow:0 10px 40px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+    header{display:flex;gap:18px;align-items:center}
+    .avatar{width:110px;height:110px;border-radius:50%;overflow:hidden;border:4px solid rgba(255,255,255,0.06);flex-shrink:0}
+    .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:6px 0 0;color:#cfe6ffb3}
+    .message{margin-top:20px;font-size:18px;line-height:1.5}
+    .cta{margin-top:22px;display:flex;gap:12px}
+    button{background:var(--accent);border:0;padding:10px 14px;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+    .small{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px}
+    .confetti{position:absolute;inset:0;pointer-events:none}
+    footer{margin-top:18px;color:#9fb9d6;font-size:13px}
+    .surprise{margin-top:18px;padding:18px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.015));display:none}
+    .big-love{font-size:36px;margin:6px 0}
+    @media (max-width:520px){.card{padding:18px}.avatar{width:84px;height:84px}.big-love{font-size:28px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <canvas class="confetti" id="conf"></canvas>
+      <header>
+        <div class="avatar" id="avatar">
+          <img src="546797903_1343584697406947_4076539011013094594_n.jpg" alt="Minakshi">
+        </div>
+        <div>
+          <h1 id="title">Happy Birthday, Minakshi! 🎂</h1>
+          <p class="lead" id="subtitle">Aaj ka din sirf tumhare liye — ek chhota sa surprise kholne ke liye neeche check karo.</p>
+        </div>
+      </header>
+
+      <div class="message" id="message">
+        <p>Tumhari hasi mere din ka sabse pyara hissa hai. Aaj main ne kuch chhota sa tayar kiya hai — ek digital surprise jisme tumhare liye kuch khaas baatein aur ek personalised note hai.</p>
+      </div>
+
+      <div class="cta">
+        <button id="openSurprise">Surprise Kholen 🎁</button>
+        <button class="small" id="downloadNote">Note Download</button>
+      </div>
+
+      <div class="surprise" id="surprisePanel">
+        <div class="big-love" id="bigLove">Tum hi meri duniya ho ❤️</div>
+        <div id="lines"></div>
+        <div style="margin-top:12px">
+          <button id="reveal">Aur Dekho ✨</button>
+        </div>
+      </div>
+
+      <footer>
+        <div id="footerText">Scanned via QR — Surprise created with love.</div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const PERSONAL = {
+      name: "Minakshi",
+      avatarUrl: "546797903_1343584697406947_4076539011013094594_n.jpg",
+      lines: [
+        "Jab tum muskuraati ho, lagta hai sab kuch theek hai.",
+        "Tumhare saath har chhota pal ek nayi kahani ban jaata hai.",
+        "Aaj aur hamesha — main tumhare saath hoon. Happy Birthday, Minakshi."
+      ],
+      songUrl: "", 
+      noteFileName: "birthday-note.txt"
+    };
+
+    if(PERSONAL.avatarUrl){
+      document.querySelector('#avatar img').src = PERSONAL.avatarUrl;
+    }
+
+    document.getElementById('title').textContent = `Happy Birthday, ${PERSONAL.name}! 🎂`;
+    document.getElementById('subtitle').textContent = `${PERSONAL.name} ke liye yeh chhota sa surprise.`;
+
+    const linesContainer = document.getElementById('lines');
+    PERSONAL.lines.forEach(l => {
+      const p = document.createElement('p'); p.textContent = l; p.style.margin='8px 0'; linesContainer.appendChild(p);
+    });
+
+    document.getElementById('openSurprise').addEventListener('click', ()=>{
+      document.getElementById('surprisePanel').style.display='block';
+      startConfetti();
+    });
+
+    document.getElementById('reveal').addEventListener('click', ()=>{
+      const extra = document.createElement('p'); extra.textContent = "Tumhare liye ek chhoti si promise: main hamesha tumhara saath dunga."; extra.style.marginTop='8px'; linesContainer.appendChild(extra);
+    });
+
+    document.getElementById('downloadNote').addEventListener('click', ()=>{
+      const text = PERSONAL.lines.join('\n\n');
+      const blob = new Blob([text],{type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download = PERSONAL.noteFileName || 'note.txt'; document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    function startConfetti(){
+      const c = document.getElementById('conf'); const ctx = c.getContext('2d');
+      const DPR = window.devicePixelRatio || 1; c.width = c.clientWidth*DPR; c.height = c.clientHeight*DPR; ctx.scale(DPR,DPR);
+      const pieces = [];
+      for(let i=0;i<80;i++){ pieces.push({x:Math.random()*c.clientWidth,y:Math.random()*-c.clientHeight,speed:1+Math.random()*3,rot:Math.random()*360,w:6+Math.random()*8,h:8+Math.random()*6,ang:Math.random()*6}) }
+      let raf;
+      function draw(){ ctx.clearRect(0,0,c.clientWidth,c.clientHeight); pieces.forEach(p=>{ p.y += p.speed; p.rot += p.ang*0.02; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle=['#ff6b81','#ffd166','#8bd3ff','#a0d995'][Math.floor(Math.random()*4)]; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); if(p.y>c.clientHeight+20){ p.y=-20; p.x=Math.random()*c.clientWidth } }); raf=requestAnimationFrame(draw); }
+      draw();
+      setTimeout(()=>{ cancelAnimationFrame(raf); ctx.clearRect(0,0,c.clientWidth,c.clientHeight); }, 15000);
+    }
+  </script>
+</body>
+</html>
